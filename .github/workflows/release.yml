@@ -1,0 +1,163 @@
+name: Build & Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            name: windows
+            rust_targets: ''
+            tauri_args: ''
+          - platform: macos-latest
+            name: macos-universal
+            rust_targets: 'aarch64-apple-darwin,x86_64-apple-darwin'
+            tauri_args: '--target universal-apple-darwin'
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Test and build frontend snapshot
+        run: |
+          npm test
+          npm run build
+
+      - name: Build Tauri desktop bundle
+        run: npm run tauri -- build ${{ matrix.tauri_args }}
+
+      - name: Upload desktop bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: nbu-icicles-${{ matrix.name }}
+          path: |
+            src-tauri/target/**/bundle/nsis/*.exe
+            src-tauri/target/**/bundle/msi/*.msi
+            src-tauri/target/**/bundle/dmg/*.dmg
+          if-no-files-found: error
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configure preinstalled Android SDK & NDK
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "${SDK_ROOT}/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          yes | "${SDKMANAGER}" --licenses >/dev/null 2>&1 || true
+          "${SDKMANAGER}" --install "ndk;27.0.12077973" "platforms;android-34" "build-tools;34.0.0"
+          echo "NDK_HOME=${SDK_ROOT}/ndk/27.0.12077973" >> "$GITHUB_ENV"
+          echo "${SDK_ROOT}/build-tools/34.0.0" >> "$GITHUB_PATH"
+
+      - name: Setup Rust with Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Test and build frontend
+        run: |
+          npm test
+          npm run build
+
+      - name: Initialize and build Android APK
+        run: |
+          npm run tauri -- android init --ci
+          npm run tauri -- icon src-tauri/icons/icon.png
+          npm run tauri -- android build --apk --target aarch64
+
+      - name: Sign Android APK with persistent keystore
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          UNSIGNED_APK="$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)"
+          if [ -z "${UNSIGNED_APK}" ]; then
+            echo "No APK found!"
+            exit 1
+          fi
+          if [ -z "${KEYSTORE_B64}" ] || [ -z "${KEYSTORE_PASS}" ] || [ -z "${KEY_ALIAS}" ]; then
+            echo "Missing persistent Android signing secrets."
+            exit 1
+          fi
+          mkdir -p dist-android
+          KEYSTORE_FILE="/tmp/gh-release.keystore"
+          echo "${KEYSTORE_B64}" | base64 -d > "${KEYSTORE_FILE}"
+          ALIGNED_APK="/tmp/aligned.apk"
+          SIGNED_APK="dist-android/NBU-Icicles-android-arm64-signed.apk"
+          zipalign -f -p 4 "${UNSIGNED_APK}" "${ALIGNED_APK}"
+          apksigner sign \
+            --ks "${KEYSTORE_FILE}" \
+            --ks-key-alias "${KEY_ALIAS}" \
+            --ks-pass "pass:${KEYSTORE_PASS}" \
+            --key-pass "pass:${KEY_PASS:-${KEYSTORE_PASS}}" \
+            --out "${SIGNED_APK}" \
+            "${ALIGNED_APK}"
+          apksigner verify --print-certs "${SIGNED_APK}"
+          rm -f "${KEYSTORE_FILE}" "${ALIGNED_APK}"
+
+      - name: Upload signed Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nbu-icicles-android-signed-apk
+          path: dist-android/*.apk
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-desktop, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-artifacts/**/*
+          generate_release_notes: true

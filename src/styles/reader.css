@@ -1,0 +1,346 @@
+/* Academic Paper Editorial Prose */
+.prose {
+  font-family: var(--reader-font);
+  font-size: var(--reader-font-size);
+  line-height: var(--reader-line-height);
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.prose > *:first-child {
+  margin-top: 0;
+}
+
+.prose h1 {
+  font-family: var(--font-serif);
+  font-size: 1.75em;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 0.8em;
+  padding-bottom: 0.4em;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.prose h2 {
+  font-family: var(--font-serif);
+  font-size: 1.36em;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 2em 0 0.75em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--border-hairline);
+  scroll-margin-top: 24px;
+}
+
+.prose h3 {
+  font-family: var(--font-serif);
+  font-size: 1.15em;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 1.6em 0 0.6em;
+  scroll-margin-top: 24px;
+}
+
+.prose h4 {
+  font-size: 1.02em;
+  font-weight: 600;
+  margin: 1.3em 0 0.45em;
+  scroll-margin-top: 24px;
+}
+
+.prose p {
+  margin: 0 0 1.05em;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.1em;
+  padding-left: 1.6em;
+}
+
+.prose li {
+  margin-bottom: 0.35em;
+}
+
+.prose blockquote {
+  margin: 1.2em 0;
+  padding: 0.6em 1.1em;
+  border-left: 2.5px solid var(--accent-border);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.prose blockquote > p:last-child {
+  margin-bottom: 0;
+}
+
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--border-hairline);
+  margin: 2em 0;
+}
+
+.prose strong {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.prose code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.14em 0.42em;
+  border-radius: 4px;
+  background: var(--bg-code);
+  border: 1px solid var(--border-hairline);
+}
+
+.prose .md-mark {
+  background: var(--mark-bg);
+  color: inherit;
+  padding: 0.05em 0.25em;
+  border-radius: 3px;
+}
+
+/* Badges from existing repo docs */
+.prose .badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 1.1em;
+}
+
+.prose .badge {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  padding: 2px 9px;
+  border-radius: 4px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Code Blocks */
+.md-code-wrap {
+  margin: 1.2em 0;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-code);
+  overflow: hidden;
+}
+
+.md-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.md-code-copy {
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.md-code-copy:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.md-code-wrap pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  line-height: 1.6;
+}
+
+/* Tables */
+.md-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.25em 0;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.88em;
+  line-height: 1.55;
+}
+
+.prose th,
+.prose td {
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--border-hairline);
+  text-align: left;
+}
+
+.prose thead th {
+  background: var(--bg-subtle);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.prose tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Teacher / Content Tabs (=== "Title") */
+.md-tabs {
+  margin: 1.25em 0;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.md-tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 6px 8px 0;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.md-tab-btn {
+  padding: 7px 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.md-tab-btn:hover {
+  color: var(--text-primary);
+}
+
+.md-tab-btn.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.md-tab-panel {
+  display: none;
+  padding: 16px 18px;
+}
+
+.md-tab-panel.is-active {
+  display: block;
+}
+
+.md-tab-panel > *:first-child {
+  margin-top: 0;
+}
+
+.md-tab-panel > *:last-child {
+  margin-bottom: 0;
+}
+
+/* Academic Admonitions (!!! / ???) */
+.md-admonition {
+  margin: 1.25em 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.md-admonition__title {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+
+.md-admonition__body {
+  font-size: 0.94em;
+  color: var(--text-secondary);
+}
+
+.md-admonition__body > *:last-child {
+  margin-bottom: 0;
+}
+
+/* Figures & Images */
+.md-figure {
+  margin: 1.4em 0;
+  text-align: center;
+}
+
+.md-figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  cursor: zoom-in;
+}
+
+.md-figure figcaption {
+  margin-top: 6px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Math */
+.md-math-block {
+  overflow-x: auto;
+  padding: 8px 0;
+  margin: 1em 0;
+  text-align: center;
+}
+
+.prose .md-external-link::after {
+  content: " ↗";
+  font-size: 0.8em;
+  opacity: 0.65;
+}
+
+/* Ink dark theme syntax highlight adjustments */
+html[data-theme="ink"] .hljs {
+  color: #e7e1d6;
+  background: transparent;
+}
+html[data-theme="ink"] .hljs-keyword,
+html[data-theme="ink"] .hljs-selector-tag {
+  color: #e58a6a;
+}
+html[data-theme="ink"] .hljs-string,
+html[data-theme="ink"] .hljs-attr {
+  color: #9ec59a;
+}
+html[data-theme="ink"] .hljs-title,
+html[data-theme="ink"] .hljs-function {
+  color: #e5c07b;
+}
+html[data-theme="ink"] .hljs-comment {
+  color: #8c8478;
+}
+

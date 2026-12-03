@@ -1,0 +1,359 @@
+/* Restrained Editorial Paper Motion System */
+:root {
+  --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ink: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Smooth theme crossfade across surfaces */
+html,
+body,
+.sidebar,
+.topbar,
+.course-card,
+.doc-row-card,
+.filter-panel,
+.course-meta-sheet,
+.modal-card {
+  transition:
+    background-color 240ms var(--ease-ink),
+    border-color 240ms var(--ease-ink),
+    color 200ms var(--ease-ink);
+}
+
+/* Reading Progress Hairline */
+.reading-progress-track {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  background: transparent;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform 110ms linear;
+  will-change: transform;
+}
+
+/* View & Page Paper-Lift Entrance */
+@keyframes paperLiftIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.view-stage {
+  animation: paperLiftIn 260ms var(--ease-paper) both;
+}
+
+/* Modal & Lightbox Transitions */
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes lightboxZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-backdrop {
+  animation: backdropFadeIn 180ms var(--ease-ink) both;
+}
+
+.modal-card {
+  animation: modalPopIn 240ms var(--ease-paper) both;
+}
+
+.lightbox-backdrop {
+  animation: backdropFadeIn 180ms var(--ease-ink) both;
+}
+
+.lightbox-img {
+  animation: lightboxZoomIn 240ms var(--ease-paper) both;
+}
+
+/* Teacher Tab Panel Reveal & Underline Motion */
+@keyframes tabPanelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.md-tab-panel.is-active {
+  animation: tabPanelReveal 200ms var(--ease-paper) both;
+}
+
+.md-tab-btn {
+  position: relative;
+}
+
+.md-tab-btn::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 200ms var(--ease-paper);
+}
+
+.md-tab-btn.is-active {
+  border-bottom-color: transparent;
+}
+
+.md-tab-btn.is-active::after {
+  transform: scaleX(1);
+}
+
+/* Tactile Press & Card Elevation */
+.icon-btn:active:not(:disabled),
+.filter-chip:active,
+.segmented-btn:active,
+.nav-item:active {
+  transform: scale(0.975);
+}
+
+.course-card {
+  transition:
+    background-color 220ms var(--ease-ink),
+    border-color 180ms var(--ease-ink),
+    transform 220ms var(--ease-paper),
+    box-shadow 220ms var(--ease-paper);
+}
+
+.course-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.course-card:active {
+  transform: translateY(0) scale(0.992);
+}
+
+/* TOC Active Indicator Glide */
+.toc-link {
+  position: relative;
+  transition:
+    color 160ms var(--ease-ink),
+    background-color 160ms var(--ease-ink),
+    transform 160ms var(--ease-paper);
+}
+
+.toc-link.is-active {
+  transform: translateX(2px);
+}
+
+/* Spinner & Progress Bar */
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spinSlow 900ms linear infinite;
+}
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 220ms var(--ease-paper);
+}
+
+/* Resource Module Cards inside Sync Modal */
+.module-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.module-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+}
+
+.module-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.module-row-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.module-row-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.module-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Attachment Card Row inside DocReader */
+.attachment-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  transition: border-color 160ms var(--ease-ink), background-color 160ms var(--ease-ink);
+}
+
+.attachment-card:hover {
+  border-color: var(--border-strong);
+}
+
+.attachment-card-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.attachment-card-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Toast Notification */
+@keyframes toastRise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.toast-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  box-shadow: var(--shadow-md);
+  z-index: 90;
+  animation: toastRise 220ms var(--ease-paper) both;
+}
+
+@media (max-width: 820px) {
+  .toast-banner {
+    bottom: 76px;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+}
+
+/* Left-Edge Swipe-Back Indicator */
+.swipe-back-indicator {
+  position: fixed;
+  left: 8px;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  background: var(--bg-surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-md);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 95;
+  transition: transform 80ms linear, opacity 80ms linear;
+}
+
+/* Respect OS Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
